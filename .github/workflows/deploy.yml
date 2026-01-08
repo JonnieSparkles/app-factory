@@ -208,12 +208,18 @@ jobs:
             git add logs/
           fi
           
-          # Add deployment tracker files and manifests from all apps
-          find apps/ -name "deployment-tracker.json" -o -name "manifest.json" -o -name "manifest-overrides.json" | while read -r file; do
-            if [ -f "$file" ]; then
-              git add "$file"
-            fi
-          done
+          # Add deployment state files from .app-factory/state/
+          # Note: We commit state so dynamic deployments stay incremental across CI runs
+          if [ -d ".app-factory/state" ]; then
+            find .app-factory/state/ -name "manifest.json" -o -name "deployment-tracker.json" | while read -r file; do
+              if [ -f "$file" ]; then
+                git add "$file"
+              fi
+            done
+          fi
+
+          # Note: manifest-overrides.json is now in .app-factory/config/ (user config, not state)
+          # Users can commit those separately if they want
           
           # Commit if there are changes
           if ! git diff --cached --quiet; then

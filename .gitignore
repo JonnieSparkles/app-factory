@@ -9,6 +9,10 @@ npm-debug.log*
 .env.test.local
 .env.production.local
 
+# App-Factory state directory (vendor users should ignore this)
+# Note: This repo's CI workflow will explicitly commit .app-factory/state/** for incremental deployments
+.app-factory/state/
+
 # Sensitive files
 secrets/
 *.key
