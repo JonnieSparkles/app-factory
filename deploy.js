@@ -39,11 +39,15 @@ async function deployDirectoryDynamic(dirPath, options, startTime) {
   try {
     logger.info(`📁 Detected directory - using dynamic deployment`);
     
-    // Extract app name from directory path
-    const appName = dirPath.split('/').pop() || dirPath.split('\\').pop() || 'app';
+    // Extract app name from directory path or use provided appId
+    const appName = options.appId || dirPath.split('/').pop() || dirPath.split('\\').pop() || 'app';
+    
+    // Setup state and config directories
+    const stateDir = options.stateDir || path.join(process.cwd(), '.app-factory', 'state');
+    const configDir = options.configDir || path.join(process.cwd(), '.app-factory', 'config');
     
     // Create dynamic deployer
-    const deployer = new DynamicDeployer(appName, dirPath);
+    const deployer = new DynamicDeployer(appName, dirPath, { stateDir, configDir });
     
     // Validate directory before deployment
     const validation = await deployer.validateApp();
@@ -118,11 +122,15 @@ async function deployDirectoryFull(dirPath, options, startTime) {
   try {
     logger.info(`📁 Detected directory - using full deployment (no dynamic optimization)`);
     
-    // Extract app name from directory path
-    const appName = dirPath.split('/').pop() || dirPath.split('\\').pop() || 'app';
+    // Extract app name from directory path or use provided appId
+    const appName = options.appId || dirPath.split('/').pop() || dirPath.split('\\').pop() || 'app';
+    
+    // Setup state and config directories
+    const stateDir = options.stateDir || path.join(process.cwd(), '.app-factory', 'state');
+    const configDir = options.configDir || path.join(process.cwd(), '.app-factory', 'config');
     
     // Create dynamic deployer
-    const deployer = new DynamicDeployer(appName, dirPath);
+    const deployer = new DynamicDeployer(appName, dirPath, { stateDir, configDir });
     
     // Validate directory before deployment
     const validation = await deployer.validateApp();
@@ -540,7 +548,30 @@ async function main() {
         }
       } else if (arg === '--useRootName') {
         options.useRootName = true;
+      } else if (arg === '--app-id') {
+        options.appId = args[++i];
+        if (!options.appId) {
+          throw new Error('--app-id requires a value');
+        }
+      } else if (arg === '--state-dir') {
+        options.stateDir = args[++i];
+        if (!options.stateDir) {
+          throw new Error('--state-dir requires a value');
+        }
+      } else if (arg === '--config-dir') {
+        options.configDir = args[++i];
+        if (!options.configDir) {
+          throw new Error('--config-dir requires a value');
+        }
       }
+    }
+    
+    // Also check environment variables for state/config dirs
+    if (!options.stateDir && process.env.APP_FACTORY_STATE_DIR) {
+      options.stateDir = process.env.APP_FACTORY_STATE_DIR;
+    }
+    if (!options.configDir && process.env.APP_FACTORY_CONFIG_DIR) {
+      options.configDir = process.env.APP_FACTORY_CONFIG_DIR;
     }
 
     // Parse commands
@@ -598,10 +629,15 @@ Deployment Options:
   -f, --file <path>         Deploy a specific file or directory
   -c, --content <text>      Deploy content directly
   -m, --message <text>      Commit message for hash generation
-  --customUndername <name>  Use custom ArNS undername instead of commit hash
+  --app-id <name>           Set stable app identifier (recommended for dist/out)
+  --customUndername <name>  Use custom ArNS undername instead of manifest hash
   --useRootName             Set root record (@) instead of undername record
   --test-mode               Simulate deployment with mock data (no real upload)
   --no-dynamic              Disable dynamic deployment (full deployment)
+
+Advanced Options:
+  --state-dir <path>        Override state directory (default: .app-factory/state)
+  --config-dir <path>       Override config directory (default: .app-factory/config)
 
 Utility Options:
   -l, --logs              Show deployment logs
@@ -617,6 +653,10 @@ Examples:
   # Deploy a directory (uses dynamic deployment)
   node deploy.js --file path/to/your/app/
   node deploy.js --file apps/your-project/
+  
+  # Deploy build output with stable app ID
+  node deploy.js --file dist/ --app-id my-site
+  node deploy.js --file out/ --app-id my-app
   
   # Deploy content directly
   node deploy.js --content "Hello, World!"
@@ -641,7 +681,8 @@ Examples:
             if (arg === '--customUndername' || arg === '--useRootName' || 
                 arg === '--test-mode' || arg === '--dry-run' || 
                 arg === '--announce-discord' || arg === '--trigger-announcement' || 
-                arg === '--trigger-github-deploy' || arg === '--no-dynamic') {
+                arg === '--trigger-github-deploy' || arg === '--no-dynamic' ||
+                arg === '--app-id' || arg === '--state-dir' || arg === '--config-dir') {
               // Skip this flag as it was already processed
               break;
             }
