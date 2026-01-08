@@ -32,7 +32,8 @@ Deploys only changed files to Arweave using hash-based detection, saving costs a
 
 ### Benefits
 - **Deterministic**: Same file content = same hash = no re-upload
-- **Git independent**: Works with shallow clones (fetch-depth: 1)
+- **Git optional**: Works with or without git (no repository required)
+- **Build-friendly**: Works with ephemeral build outputs (dist/, out/)
 - **Reliable**: No merge conflicts or git history issues
 - **Simple**: One code path, easy to debug
 - **Cost Efficient**: Only upload changed files, saving 90%+ on subsequent deployments
@@ -63,10 +64,11 @@ This dynamic deployment engine can be used in three distinct ways:
 **Manual CLI (within the full system):**
 ```bash
 # These work alongside the GitHub Actions automation
-node deploy.js --file apps/my-app/    # Manual deployment
-node deploy.js --test-mode --file apps/my-app/    # Test deployment
-node deploy.js --logs               # View deployment history
-node deploy.js --stats              # View deployment statistics
+node deploy.js --file apps/my-app/                    # Manual deployment
+node deploy.js --file dist/ --app-id my-site         # Deploy build output
+node deploy.js --test-mode --file apps/my-app/       # Test deployment
+node deploy.js --logs                                 # View deployment history
+node deploy.js --stats                                # View deployment statistics
 ```
 
 ### 2. Standalone Deployment Engine
@@ -112,10 +114,9 @@ ARNS_UNDERNAME_TTL=60
 ```
 
 **4. Upload Tag Configuration**
-Create `upload-tags.json` files to customize upload tags:
-- Global root tags: `upload-tags.json` (project-wide defaults)
-- Sub-folder tags: `apps/upload-tags.json` (apps-level defaults)
-- Sub-sub-folder tags: `apps/{app-name}/upload-tags.json` (app-specific overrides)
+Create `upload-tags.json` files in `.app-factory/config/` to customize upload tags:
+- Global tags: `.app-factory/config/upload-tags.json` (applies to all apps)
+- Per-app tags: `.app-factory/config/<app-id>/upload-tags.json` (app-specific overrides)
 
 See [AR.IO tagging documentation](https://docs.ar.io/build/upload/tagging) for recommended tags.
 
@@ -125,9 +126,15 @@ your-app/
 ├── index.html          # Entry point
 ├── style.css           # Your app files
 ├── script.js
-├── manifest.json       # Auto-generated
-├── deployment-tracker.json  # Auto-generated
-└── .git/               # Git repository required
+├── .app-factory/       # State and config (outside app directory)
+│   ├── state/
+│   │   └── my-app/
+│   │       ├── manifest.json       # Auto-generated
+│   │       └── deployment-tracker.json  # Auto-generated
+│   └── config/
+│       └── my-app/
+│           └── upload-tags.json    # Optional user config
+└── .git/               # Git repository optional
 ```
 
 **5. Simple Usage**
@@ -138,7 +145,10 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 async function deploy() {
-  const deployer = new DynamicDeployer('my-app', './src');
+  const deployer = new DynamicDeployer('my-app', './src', {
+    stateDir: '.app-factory/state',
+    configDir: '.app-factory/config'
+  });
   
   // Validate the app
   const validation = await deployer.validateApp();
@@ -164,10 +174,11 @@ deploy().catch(console.error);
 
 **What you get:**
 - ✅ Dynamic deployments (only changed files)
-- ✅ Git integration (commit hashes as ArNS names)
+- ✅ Git optional (manifest hashes as ArNS names)
 - ✅ ArNS integration (automatic domain-like naming)
 - ✅ Manifest management (handles complex multi-file apps)
 - ✅ Cost efficiency (Turbo SDK + shared credits)
+- ✅ Build output support (dist/, out/ folders)
 
 **What you skip:**
 - ❌ GitHub Actions workflows
@@ -310,6 +321,9 @@ AI Agent → Creates PR → Auto-merge → Deploy → Announce
 # Deploy with full automation
 node deploy.js --file apps/my-app/
 
+# Deploy build output with stable app ID
+node deploy.js --file dist/ --app-id my-site
+
 # Test mode (no real upload)
 node deploy.js --test-mode --file apps/my-app/
 
@@ -323,7 +337,10 @@ node deploy.js --no-dynamic --file apps/my-app/
 ```javascript
 import { DynamicDeployer } from './lib/dynamic-deploy.js';
 
-const deployer = new DynamicDeployer('my-app', './src');
+const deployer = new DynamicDeployer('my-app', './src', {
+  stateDir: '.app-factory/state',
+  configDir: '.app-factory/config'
+});
 const result = await deployer.deploy(false); // false = real deployment
 
 if (result.success) {
@@ -358,17 +375,20 @@ export default {
 ### Key Classes and Methods
 
 **DynamicDeployer Class:**
-- `deploy(testMode)` - Main deployment method
+- `constructor(appId, appPath, options)` - Create deployer with state/config dirs
+- `deploy(testMode, options)` - Main deployment method
 - `validateApp()` - Validate app structure
 - `getDeploymentInfo()` - Get current deployment status
 - `getDeploymentHistory()` - Get deployment history
 
 **ManifestManager Class:**
-- `loadManifest()` - Load existing manifest
-- `saveManifest(manifest)` - Save manifest to disk
-- `getChangedFilesByHash()` - Find changed files
+- `constructor(appId, appPath, options)` - Create manager with state/config dirs
+- `loadManifest()` - Load manifest from state directory (with legacy migration)
+- `saveManifest(manifest)` - Save manifest to state directory
+- `getChangedFilesByHash()` - Find changed files (no git-tracking requirement)
+- `loadManualOverrides()` - Load overrides from config directory
 
 **GitTracker Class:**
-- `getCommitInfo()` - Get current commit information
+- `getCommitInfo()` - Get current commit information (optional, best-effort)
 - `getFileHash(filePath)` - Get file hash for change detection
-- `isGitRepository()` - Check if in git repo
+- `isGitRepository()` - Check if in git repo (optional)

@@ -35,9 +35,9 @@ The dynamic deployment system consists of the following key components:
    - Implements hash-based change detection
 
 3. **GitTracker** (`lib/git-tracker.js`)
-   - Provides git operations (commit info, file hashing, file tracking)
+   - Provides git operations (commit info, file hashing) - optional, best-effort
    - Calculates SHA-256 hashes using `isomorphic-git.hashBlob()` (pure JavaScript implementation)
-   - Manages deployment commits and history
+   - Git is optional (system works without it)
 
 4. **ArweaveUploader** (`lib/arweave.js`)
    - Uploads files to Arweave via Turbo SDK
@@ -45,14 +45,16 @@ The dynamic deployment system consists of the following key components:
 
 5. **ArNS Manager** (`lib/arns.js`)
    - Creates and updates ArNS undernames
-   - Maps commit hashes to manifest transaction IDs
+   - Maps manifest hashes to manifest transaction IDs
 
 ### Key Files
 
-Each app directory contains:
-- **manifest.json**: Arweave manifest with transaction IDs for all files
-- **deployment-tracker.json**: File hashes, deployment history, and metadata
-- **[app files]**: Actual application files (HTML, CSS, JS, etc.)
+State and config are stored in `.app-factory/`:
+- **`.app-factory/state/<app-id>/manifest.json`**: Arweave manifest with transaction IDs for all files
+- **`.app-factory/state/<app-id>/deployment-tracker.json`**: File hashes, deployment history, and metadata
+- **`.app-factory/config/<app-id>/upload-tags.json`**: Optional upload tag configuration
+- **`.app-factory/config/<app-id>/manifest-overrides.json`**: Optional manual TXID overrides
+- **[app files]**: Actual application files in the deployed directory
 
 ### Change Detection Strategy
 
@@ -60,7 +62,7 @@ The system uses **hash-based change detection** as the sole mechanism:
 - Files are hashed using `isomorphic-git.hashBlob()` (SHA-256)
 - Current hashes are compared with stored hashes in deployment-tracker.json
 - Only files with different hashes are uploaded
-- Works with shallow git clones (fetch-depth: 1)
+- Works with or without git (no repository required)
 - Independent of git history or merge commits
 
 ---
@@ -70,39 +72,37 @@ The system uses **hash-based change detection** as the sole mechanism:
 ### Deployment Sequence
 
 ```
-1. Validate git repository
+1. Check for git (optional, best-effort)
    ↓
-2. Get current commit info (hash, message, author, date)
+2. Get current commit info if available (optional metadata)
    ↓
-3. Load deployment tracker (last commit, file hashes)
+3. Load deployment tracker from state directory
    ↓
 4. Discover all app files in directory
    ↓
-5. Filter to git-tracked files only
+5. Calculate current hash for each file (isomorphic-git.hashBlob)
    ↓
-6. Calculate current hash for each file (isomorphic-git.hashBlob)
+6. Compare with stored hashes → identify changed files
    ↓
-7. Compare with stored hashes → identify changed files
+7. Upload changed files to Arweave
    ↓
-8. Upload changed files to Arweave
+8. Load current manifest from state directory
    ↓
-9. Load current manifest.json
+9. Update manifest with new transaction IDs
    ↓
-10. Update manifest with new transaction IDs
+10. Remove deleted files from manifest
     ↓
-11. Remove deleted files from manifest
+11. Upload updated manifest to Arweave
     ↓
-12. Upload updated manifest to Arweave
+12. Compute manifest hash (canonical JSON)
     ↓
-13. Create ArNS record (commit_hash → manifest_txid)
+13. Create ArNS record (manifest_hash → manifest_txid)
     ↓
 14. Update deployment tracker with new hashes
     ↓
-15. Save updated manifest locally
+15. Save manifest and tracker to state directory
     ↓
-16. Create deployment commit (manifest + tracker)
-    ↓
-17. Return deployment result
+16. Return deployment result
 ```
 
 ### File Hashing Process
@@ -225,9 +225,9 @@ A developer creates a brand new app and deploys it for the first time - no deplo
 5. **Result**
    - All 5 files uploaded to Arweave
    - New manifest created with all transaction IDs
-   - ArNS record maps commit hash to manifest
+   - ArNS record maps manifest hash to manifest TXID
+   - State files saved to .app-factory/state/brand-new-app/
    - deployment-tracker.json created with all file hashes
-   - Deployment commit created automatically
 
 ### Files Created
 
@@ -352,9 +352,9 @@ A developer makes changes to 2 files in an existing app and triggers deployment.
    - Only 2 files uploaded (not all 52 files)
    - Cost savings: 96%
    - Manifest updated with new transaction IDs
-   - ArNS record maps commit hash to manifest
+   - ArNS record maps manifest hash to manifest TXID
    - deployment-tracker.json updated with new hashes
-   - Deployment commit created automatically
+   - State files saved to .app-factory/state/my-app/
 
 ### Files Updated
 
@@ -694,15 +694,10 @@ git status
 
 ```javascript
 // ManifestManager.getChangedFilesByHash()
-const allFiles = await this.discoverAppFiles();  // Finds untracked.html
+const allFiles = await this.discoverAppFiles();  // Finds all files
 
-// Filter to git-tracked only
-const trackedFiles = [];
-for (const file of allFiles) {
-  if (await gitTracker.isFileTracked(file)) {  // Safety check
-    trackedFiles.push(file);
-  }
-}
+// Use all discovered files (no git-tracking filter)
+const currentFiles = allFiles;
 ```
 
 ```javascript

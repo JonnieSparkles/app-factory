@@ -211,7 +211,7 @@ jobs:
           # Add deployment state files from .app-factory/state/
           # Note: We commit state so dynamic deployments stay incremental across CI runs
           if [ -d ".app-factory/state" ]; then
-            find .app-factory/state/ -name "manifest.json" -o -name "deployment-tracker.json" | while read -r file; do
+            find .app-factory/state/ \( -name "manifest.json" -o -name "deployment-tracker.json" \) | while read -r file; do
               if [ -f "$file" ]; then
                 git add "$file"
               fi
