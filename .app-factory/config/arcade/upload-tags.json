@@ -1,0 +1,8 @@
+{
+  "customTags": {
+    "App-Name": "arcade-games",
+    "Type": "game-collection",
+    "Title": "Arcade Games Collection",
+    "Description": "A collection of classic arcade games deployed via App-Factory"
+  }
+}

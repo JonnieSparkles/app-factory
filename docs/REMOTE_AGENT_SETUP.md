@@ -13,7 +13,7 @@ Your AI Agent → Submit PR → GitHub Actions Auto-Merge → GitHub Actions Dep
 
 1. **Agent submits PR** - Your AI agent creates a branch and submits a pull request
 2. **Auto-merge workflow** - GitHub Actions validates and merges PRs from trusted agents
-3. **Deploy workflow** - GitHub Actions deploys changes to Arweave (if apps/ directory changed)
+3. **Deploy workflow** - GitHub Actions deploys changes to Arweave (if example-apps/ directory changed, for this repo)
 4. **Announce workflow** - GitHub Actions posts results to Discord (optional)
 
 **Manual Commands** (for direct CLI usage, not automated workflow):
@@ -45,8 +45,8 @@ ARNS_UNDERNAME_TTL=60
 Customize upload tags using hierarchical `upload-tags.json` files. See [AR.IO tagging documentation](https://docs.ar.io/build/upload/tagging) for recommended tags.
 
 **Global root tags**: `upload-tags.json` (project-wide defaults)
-**Sub-folder tags**: `apps/upload-tags.json` (apps-level defaults)
-**Sub-sub-folder tags**: `apps/{app-name}/upload-tags.json` (app-specific overrides)
+**Sub-folder tags**: `.app-factory/config/{app-name}/upload-tags.json` (app-specific overrides)
+**Note**: The old `apps/` structure has been replaced with `.app-factory/config/` for better organization
 
 ### Optional Configuration
 

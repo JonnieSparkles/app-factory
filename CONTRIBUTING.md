@@ -60,7 +60,7 @@ Thank you for your interest in contributing to App-Factory! This document provid
 │   ├── arns.js            # ArNS record management
 │   ├── git-tracker.js     # Git operations and hashing
 │   └── utils.js           # Shared utilities
-├── apps/                  # Example applications
+├── example-apps/          # Example/demo applications
 ├── docs/                  # Documentation
 └── .github/workflows/     # GitHub Actions automation
 ```

@@ -167,7 +167,7 @@ A developer creates a brand new app and deploys it for the first time - no deplo
 
 1. **Developer creates new app**
    ```
-   apps/brand-new-app/
+   example-apps/brand-new-app/
    ├── index.html
    ├── style.css
    ├── app.js
@@ -180,14 +180,14 @@ A developer creates a brand new app and deploys it for the first time - no deplo
 
 2. **Commit initial files**
    ```bash
-   git add apps/brand-new-app/
+   git add example-apps/brand-new-app/
    git commit -m "Initial commit: brand new app"
    # Commit: f1e2d3c4b5a6978
    ```
 
 3. **Trigger first deployment**
    ```bash
-   node deploy.js --file apps/brand-new-app/
+   node deploy.js --file example-apps/brand-new-app/
    ```
 
 4. **System execution**
@@ -231,7 +231,7 @@ A developer creates a brand new app and deploys it for the first time - no deplo
 
 ### Files Created
 
-**apps/brand-new-app/manifest.json**
+**example-apps/brand-new-app/manifest.json**
 ```json
 {
   "manifest": "arweave/paths",
@@ -247,7 +247,7 @@ A developer creates a brand new app and deploys it for the first time - no deplo
 }
 ```
 
-**apps/brand-new-app/deployment-tracker.json**
+**example-apps/brand-new-app/deployment-tracker.json**
 ```json
 {
   "version": "1.0.0",
@@ -322,7 +322,7 @@ A developer makes changes to 2 files in an existing app and triggers deployment.
 
 3. **Trigger deployment**
    ```bash
-   node deploy.js --file apps/my-app/
+   node deploy.js --file example-apps/my-app/
    ```
 
 4. **System execution**
@@ -1185,10 +1185,10 @@ const uploadResult = await turbo.uploadFile({...});
 **Setup:**
 ```bash
 # Terminal 1
-node deploy.js --file apps/my-app/ &
+node deploy.js --file example-apps/my-app/ &
 
 # Terminal 2 (immediately after)
-node deploy.js --file apps/my-app/ &
+node deploy.js --file example-apps/my-app/ &
 ```
 
 #### What Happens
@@ -1267,7 +1267,7 @@ This prevents concurrent deployments from CI/CD.
 
 **Usage:**
 ```bash
-node deploy.js --file apps/my-app/ --test-mode
+node deploy.js --file example-apps/my-app/ --test-mode
 ```
 
 #### Behavior
@@ -1458,14 +1458,14 @@ All config from GitHub Secrets:
 #### Deployment Loop
 
 ```bash
-find apps/ -type d -mindepth 1 -maxdepth 1 | while read -r app_dir; do
+find example-apps/ -type d -mindepth 1 -maxdepth 1 | while read -r app_dir; do
   app_name=$(basename "$app_dir")
   node deploy.js --file "$app_dir" --message "Auto-deployed"
 done
 ```
 
 **Behavior:**
-- Deploys ALL apps in apps/ directory
+- Deploys ALL apps in example-apps/ directory (for this repo)
 - Each app deployed independently
 - Failure in one app doesn't stop others
 - All apps checked for changes (hash-based)

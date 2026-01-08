@@ -56,7 +56,7 @@ Use just the deployment engine in your own projects (see [Dynamic Deployment Gui
 
 **For AI Agent setup:**
 1. Configure environment variables (see [Setup Guide](./docs/REMOTE_AGENT_SETUP.md))
-2. Place your project(s) in `apps/` directory
+2. Place your project(s) in `example-apps/` directory (or your own apps directory)
 3. Connect your AI agent to submit PRs - GitHub Actions handle the rest
 
 ## Integrating with Existing Projects (Vendor Drop)
@@ -178,7 +178,7 @@ All components are modular and optional:
 
 - **Dynamic Deployment**: Hash-based change detection uploads only modified files
 - **Auto-Merge Workflow**: Validates and merges agent PRs automatically (configurable branch prefix)
-- **Conditional Triggering**: Only deploys when `apps/` directory changes
+- **Conditional Triggering**: Only deploys when `example-apps/` directory changes (for this repo's examples)
 - **ArNS Integration**: Automatic undername assignment using commit hashes
 - **Announcement System**: Posts deployment details to Discord
 
@@ -281,7 +281,7 @@ See [Setup Guide](./docs/REMOTE_AGENT_SETUP.md) for complete list.
 - Manual workflow dispatch option available
 
 ### Deploy (`deploy.yml`)
-- **Triggers automatically** after auto-merge (if `apps/` changed)
+- **Triggers automatically** after auto-merge (if `example-apps/` changed)
 - Uses dynamic deployment (only changed files)
 - Commits tracking files back to repo
 
@@ -309,7 +309,7 @@ node deploy.js --stats           # Deployment statistics
 ```
 
 ### Auto-Deploy Behavior (GitHub Actions)
-- **Apps changes**: When agent submits PR with apps/ changes → GitHub Actions auto-merge → GitHub Actions deploy workflow triggered
+- **Example apps changes**: When agent submits PR with example-apps/ changes → GitHub Actions auto-merge → GitHub Actions deploy workflow triggered
 - **Non-app changes**: When agent submits PR with only docs/etc → GitHub Actions auto-merge only, no deployment
 - **Manual trigger**: Repository owner can deploy all apps regardless of changes using GitHub Actions or CLI
 
@@ -320,7 +320,7 @@ node deploy.js --stats           # Deployment statistics
 │   ├── auto-merge.yml           # Auto-merge agent PRs
 │   ├── deploy.yml               # Deploy to Arweave
 │   └── announce.yml             # Discord announcements
-├── apps/                        # Your applications
+├── example-apps/                # Example/demo applications (for this repo)
 │   └── example-app/
 │       ├── index.html
 │       └── ... (app files)

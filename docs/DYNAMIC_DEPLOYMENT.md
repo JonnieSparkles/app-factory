@@ -64,9 +64,9 @@ This dynamic deployment engine can be used in three distinct ways:
 **Manual CLI (within the full system):**
 ```bash
 # These work alongside the GitHub Actions automation
-node deploy.js --file apps/my-app/                    # Manual deployment
+node deploy.js --file example-apps/my-app/          # Manual deployment (example)
 node deploy.js --file dist/ --app-id my-site         # Deploy build output
-node deploy.js --test-mode --file apps/my-app/       # Test deployment
+node deploy.js --test-mode --file example-apps/my-app/  # Test deployment (example)
 node deploy.js --logs                                 # View deployment history
 node deploy.js --stats                                # View deployment statistics
 ```
@@ -291,7 +291,7 @@ The system includes three interconnected workflows that create a complete automa
 **1. Auto-merge Workflow** (`.github/workflows/auto-merge.yml`)
 - Automatically merges PRs from agent branches (e.g., `cursor/feature-name`)
 - Only processes PRs from trusted users
-- Triggers deploy workflow if apps/ directory has changes
+- Triggers deploy workflow if example-apps/ directory has changes (for this repo)
 
 **2. Deploy Workflow** (`.github/workflows/deploy.yml`)
 - Runs after successful auto-merge (or manual trigger)
@@ -311,7 +311,7 @@ AI Agent → Creates PR → Auto-merge → Deploy → Announce
 **Manual Deployment:**
 ```yaml
 - name: Deploy to Arweave
-  run: node deploy.js --file apps/my-app/
+  run: node deploy.js --file example-apps/my-app/
   # Automatically uses hash-based detection
   # Commits manifest and tracker files back to repo
 ```
@@ -319,7 +319,7 @@ AI Agent → Creates PR → Auto-merge → Deploy → Announce
 **CLI Usage:**
 ```bash
 # Deploy with full automation
-node deploy.js --file apps/my-app/
+node deploy.js --file example-apps/my-app/
 
 # Deploy build output with stable app ID
 node deploy.js --file dist/ --app-id my-site

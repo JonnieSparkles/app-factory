@@ -92,7 +92,7 @@ jobs:
       - name: Check for Apps Changes
         id: check-apps-changes
         run: |
-          echo "🔍 Checking if this PR contains changes to apps/ directory..."
+          echo "🔍 Checking if this PR contains changes to example-apps/ directory..."
           
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "📋 Manual workflow dispatch - checking PR #${{ github.event.inputs.pr_number }}"
@@ -115,12 +115,12 @@ jobs:
             CHANGED_FILES=$(git diff --name-only origin/$BASE_REF...HEAD)
             echo "Changed files in PR: $CHANGED_FILES"
             
-            # Check if any files in apps/ directory were changed
-            if echo "$CHANGED_FILES" | grep -q "^apps/"; then
-              echo "✅ Changes detected in apps/ directory"
+            # Check if any files in example-apps/ directory were changed
+            if echo "$CHANGED_FILES" | grep -q "^example-apps/"; then
+              echo "✅ Changes detected in example-apps/ directory"
               echo "has_apps_changes=true" >> $GITHUB_OUTPUT
             else
-              echo "⏭️ No changes in apps/ directory"
+              echo "⏭️ No changes in example-apps/ directory"
               echo "has_apps_changes=false" >> $GITHUB_OUTPUT
             fi
           fi

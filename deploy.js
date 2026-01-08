@@ -652,7 +652,7 @@ Examples:
   
   # Deploy a directory (uses dynamic deployment)
   node deploy.js --file path/to/your/app/
-  node deploy.js --file apps/your-project/
+  node deploy.js --file example-apps/your-project/  # Example from this repo
   
   # Deploy build output with stable app ID
   node deploy.js --file dist/ --app-id my-site
@@ -701,7 +701,10 @@ Examples:
     // Check if filePath is a parent directory with multiple apps
     // Only do this if the path ends with a common parent directory name
     const isCommonParentDir = options.filePath && (
-      options.filePath.endsWith('apps/') || 
+      options.filePath.endsWith('example-apps/') ||
+      options.filePath.endsWith('example-apps') ||
+      options.filePath === 'example-apps' ||
+      options.filePath.endsWith('apps/') ||  // Also support generic 'apps/' for vendor use
       options.filePath.endsWith('apps') ||
       options.filePath === 'apps'
     );
